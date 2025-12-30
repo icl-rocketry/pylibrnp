@@ -163,3 +163,51 @@ class rawADCPacket(RnpPacket):
         header_str = self.header.__str__() + '\ns'
         desc_str = f'TELEMETRY PACKET BODY: Havent done this yet oops\n'
         return header_str
+
+class simInPacket(RnpPacket):
+    '''This packet is sent to the HITL adaptor from the board'''
+
+    struct_str = '<HdQ32d'
+
+    size = struct.calcsize(struct_str)
+    packet_type = 0
+
+    def __init__(self):
+        self.version:int = 0x0010
+        self.dt:float = 0.0
+        self.frame:int = 0
+        self.actuators:list[float] = ([0.0]*32)
+    
+        super().__init__(list(vars(self).keys()),
+                         simInPacket.struct_str,
+                         simInPacket.size,
+                         simInPacket.packet_type)
+
+class simOutPacket(RnpPacket):
+    '''This packet is sent to the board from the adaptor'''
+
+    struct_str = '<HdQ3d3dd3d3dd8d8dd'
+
+    size = struct.calcsize(struct_str)
+    packet_type = 0
+
+    #Note a c++ double translates to a python float
+    def __init__(self):
+        self.version:int = 0x0010
+        self.timestamp:float= 0.0
+        self.frame:int = 0
+        self.gyroscope:list[float] = [0.0]*3
+        self.accelerometer:list[float]= [0.0]*3
+        self.barometer:float = 0.0
+        self.gps_pos:list[float] = [0.0]*3
+        self.gps_vel:list[float] = [0.0]*3
+        self.gps_pdop:float= 0.0
+        self.pressures:list[float] = [0.0]*8
+        self.temperature:list[float] = [0.0]*8
+        self.battery:float = 0.0
+    
+        super().__init__(list(vars(self).keys()),
+                         simOutPacket.struct_str,
+                         simOutPacket.size,
+                         simOutPacket.packet_type)
+

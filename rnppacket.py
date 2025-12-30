@@ -107,8 +107,20 @@ class RnpPacket():
         data_arr:bytearray = bytearray(self.header.serialize())
 
         # get list of values of member varaibles for payload and deep copy them
-        payload:list = copy.deepcopy([vars(self)[key] for key in self.packetvars])
-        payload_bytes:bytearray = struct.pack(self.struct_str,*payload)
+        #payload:list = copy.deepcopy([(vars(self)[key]) for key in self.packetvars])
+        #Allows the expansion of lists
+        
+        payload:list = [x for v in vars(self).values() for x in (v if isinstance(v, list) else [v])]
+        payload:list = []
+        for key in self.packetvars:
+            value = vars(self)[key]
+            if isinstance(value,list):
+                payload += value
+            else:
+                payload.append(value)
+         
+
+        payload_bytes = struct.pack(self.struct_str,*payload)
         data_arr += payload_bytes
         return bytes(data_arr)
             
