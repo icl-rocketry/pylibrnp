@@ -119,7 +119,6 @@ class RnpPacket():
             else:
                 payload.append(value)
          
-
         payload_bytes = struct.pack(self.struct_str,*payload)
         data_arr += payload_bytes
         return bytes(data_arr)
